@@ -8,6 +8,14 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Recent changes
 
+- 2026-12-10: `Initiative.build/1` accepted any value as a combatant id, so a
+  `set_initiative` from the channel with `"combatant_id": null` (or `""`, a
+  number, `true`, an object or a list) was applied and broadcast, and with
+  mixed types the tie rule ("ties go to the lower id") compared a number with a
+  string. It now rejects such rosters with `{:error, :invalid_combatant}`,
+  checked before duplicates, and the channel replies `invalid_combatant`. Unit,
+  `TableState` and channel tests cover it (all three failed on the old code).
+  A client that used numeric combatant ids now has to send them as strings.
 - 2026-11-09: the table channel had no `handle_in/3` clause for events other
   than `"intent"`, so a client that pushed any other event (a typo, or a
   `"chat"` the server does not support) crashed its own channel process, and

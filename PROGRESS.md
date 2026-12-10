@@ -52,7 +52,11 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Known bugs
 
-- None open.
+- None open in the code. `mix deps.get` in CI (10 December 2026) reports the
+  locked `bandit 1.12.0` as vulnerable, with several high-severity HTTP/1.1
+  and HTTP/2 advisories (for example EEF-CVE-2026-115269 and
+  EEF-CVE-2026-111101). Bandit is the HTTP server under the endpoint, so a
+  lockfile update to a fixed Bandit release is the next thing to do.
 
 ## Not done yet
 

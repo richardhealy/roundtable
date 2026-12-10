@@ -35,6 +35,9 @@ defmodule Roundtable.TableStateTest do
 
     assert {:error, :invalid_roll} =
              TableState.apply_intent(ts, {:set_initiative, [{"amy", "18"}, {"bob", 7}]})
+
+    assert {:error, :invalid_combatant} =
+             TableState.apply_intent(ts, {:set_initiative, [{"amy", 18}, {nil, 7}]})
   end
 
   test "advance/rewind require initiative and emit turn deltas" do

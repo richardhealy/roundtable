@@ -84,6 +84,28 @@ defmodule RoundtableWeb.TableChannelTest do
     refute_push "delta", %{type: :initiative_set}
   end
 
+  test "a set_initiative whose combatant_id is not a non-empty string is rejected", %{id: id} do
+    {:ok, _reply, socket} = connect_and_join("amy", id)
+
+    for bad <- [nil, "", 7, true, %{"name" => "bob"}, ["bob"]] do
+      ref =
+        push(socket, "intent", %{
+          "type" => "set_initiative",
+          "rolls" => [
+            %{"combatant_id" => "amy", "roll" => 18},
+            %{"combatant_id" => bad, "roll" => 5}
+          ]
+        })
+
+      assert_reply ref, :error, %{reason: "invalid_combatant"}
+    end
+
+    refute_push "delta", %{type: :initiative_set}
+
+    ref = push(socket, "intent", %{"type" => "advance_turn"})
+    assert_reply ref, :error, %{reason: "no_initiative"}
+  end
+
   test "an intent type the server does not know is rejected as unknown_intent", %{id: id} do
     {:ok, _reply, socket} = connect_and_join("amy", id)
 

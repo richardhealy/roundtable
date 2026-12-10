@@ -22,6 +22,15 @@ defmodule Roundtable.InitiativeTest do
     end
   end
 
+  test "build/1 rejects a combatant id that is not a non-empty string instead of accepting it" do
+    for bad <- [nil, "", 7, 1.5, true, %{"name" => "bob"}, ["bob"]] do
+      assert Initiative.build([{"amy", 18}, {bad, 9}]) == {:error, :invalid_combatant}
+    end
+
+    # checked before duplicates, so two nil ids are not reported as a duplicate
+    assert Initiative.build([{nil, 18}, {nil, 9}]) == {:error, :invalid_combatant}
+  end
+
   test "advance/1 rotates and bumps round on wrap; rewind/1 inverts" do
     {:ok, i0} = Initiative.build([{"amy", 18}, {"bob", 12}])
     i1 = Initiative.advance(i0)

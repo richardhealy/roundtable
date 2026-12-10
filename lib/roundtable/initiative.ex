@@ -14,28 +14,36 @@ defmodule Roundtable.Initiative do
   @enforce_keys [:queue, :round, :size, :leader]
   defstruct [:queue, :round, :size, :leader]
 
-  @type entry :: %{combatant_id: term(), roll: integer()}
+  @type entry :: %{combatant_id: String.t(), roll: integer()}
   @type t :: %__MODULE__{
           queue: :queue.queue(entry()),
           round: pos_integer(),
           size: pos_integer(),
-          leader: term()
+          leader: String.t()
         }
+
+  @type build_error :: :empty | :invalid_combatant | :duplicate_combatant | :invalid_roll
 
   @doc """
   Build a ring from `{combatant_id, roll}` pairs, ordered by roll desc then id asc.
 
   Rolls arrive from clients, so a roll that is not an integer is rejected with
-  `{:error, :invalid_roll}` rather than raising inside the session process.
+  `{:error, :invalid_roll}` rather than raising inside the session process. A
+  combatant id must be a non-empty string; anything else (`null`, a number, an
+  object, a list) is rejected with `{:error, :invalid_combatant}`, which keeps
+  the "ties go to the lower id" rule a plain string comparison and keeps ids
+  printable wherever they are shown.
   """
-  @spec build([{term(), integer()}]) ::
-          {:ok, t()} | {:error, :empty | :duplicate_combatant | :invalid_roll}
+  @spec build([{String.t(), integer()}]) :: {:ok, t()} | {:error, build_error()}
   def build([]), do: {:error, :empty}
 
   def build(rolls) when is_list(rolls) do
     ids = Enum.map(rolls, &elem(&1, 0))
 
     cond do
+      not Enum.all?(ids, &valid_id?/1) ->
+        {:error, :invalid_combatant}
+
       length(Enum.uniq(ids)) != length(ids) ->
         {:error, :duplicate_combatant}
 
@@ -46,6 +54,8 @@ defmodule Roundtable.Initiative do
         {:ok, ring(rolls)}
     end
   end
+
+  defp valid_id?(id), do: is_binary(id) and id != ""
 
   defp ring(rolls) do
     ordered =

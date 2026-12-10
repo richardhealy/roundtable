@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-10
+
+### Fixed
+
+- A `set_initiative` intent whose `combatant_id` is not a non-empty string
+  (`null`, `""`, a number, `true`, an object or a list) is rejected with
+  `invalid_combatant` instead of being accepted. Before this, such ids went
+  into the turn order and were broadcast to every player, the "ties go to the
+  lower id" rule compared values of different types (a number always sorted
+  before a string), and two `null` ids were reported as `duplicate_combatant`.
+
 ## 2026-11-09
 
 ### Fixed

@@ -73,10 +73,11 @@ Order/dedupe deltas by `seq` on the client.
 
 A rejected intent replies with `{"reason": ...}` and broadcasts nothing. The
 reasons are `no_initiative`, `not_a_player`, `empty`, `duplicate_combatant`,
-`invalid_roll` (a roll that is not an integer), `bad_initiative` (a
-`set_initiative` whose `rolls` is missing, is not a list, or has an entry that
-is not an object with `combatant_id` and `roll`) and `unknown_intent` (a `type`
-the server does not know). None of these crash the table's process. A message
+`invalid_combatant` (a `combatant_id` that is not a non-empty string, such as
+`null`, a number or an object), `invalid_roll` (a roll that is not an integer),
+`bad_initiative` (a `set_initiative` whose `rolls` is missing, is not a list,
+or has an entry that is not an object with `combatant_id` and `roll`) and
+`unknown_intent` (a `type` the server does not know). None of these crash the table's process. A message
 on any event other than `"intent"` gets an error reply with the reason
 `unknown_event`, and the channel stays open.
 

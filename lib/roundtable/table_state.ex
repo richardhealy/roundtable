@@ -24,7 +24,7 @@ defmodule Roundtable.TableState do
   @type intent ::
           {:join, term(), map()}
           | {:leave, term()}
-          | {:set_initiative, [{term(), integer()}]}
+          | {:set_initiative, [{String.t(), integer()}]}
           | :advance_turn
           | :rewind_turn
 

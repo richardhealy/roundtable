@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-19
+
+### Security
+
+- Bandit, the HTTP server under the endpoint, moves from 1.12.0 to 1.16.0
+  (with hpax 1.1.1 and thousand_island 1.6.0, which it requires). 1.12.0 has
+  16 published advisories, most of them unauthenticated memory or CPU
+  exhaustion over HTTP/1.1, HTTP/2 or WebSocket.
+
+### Changed
+
+- CI fails the dependency step when `mix deps.get` reports a locked package
+  with a security advisory, instead of printing the warning and carrying on.
+
 ## 2026-12-10
 
 ### Fixed

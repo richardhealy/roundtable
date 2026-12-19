@@ -8,6 +8,15 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Recent changes
 
+- 2026-12-19: the lockfile pinned `bandit 1.12.0`, which has 16 published
+  advisories (13 high, 3 medium: HTTP/1.1 and HTTP/2 memory and CPU
+  exhaustion, WebSocket fragment limits, unvalidated request-target authority
+  and header values), fixed between 1.12.1 and 1.14.1. `mix.lock` now has
+  `bandit 1.16.0`, the latest release, with no advisories. It needs
+  `hpax ~> 1.1` and `thousand_island ~> 1.6`, so those moved too (1.0.3 to
+  1.1.1, 1.5.0 to 1.6.0); `mix.exs` is unchanged (`~> 1.5` already allows
+  1.16). Hex prints `VULNERABLE!` for such packages during `mix deps.get` but
+  still exits 0, so CI now fails that step when the word appears.
 - 2026-12-10: `Initiative.build/1` accepted any value as a combatant id, so a
   `set_initiative` from the channel with `"combatant_id": null` (or `""`, a
   number, `true`, an object or a list) was applied and broadcast, and with
@@ -52,11 +61,11 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Known bugs
 
-- None open in the code. `mix deps.get` in CI (10 December 2026) reports the
-  locked `bandit 1.12.0` as vulnerable, with several high-severity HTTP/1.1
-  and HTTP/2 advisories (for example EEF-CVE-2026-115269 and
-  EEF-CVE-2026-111101). Bandit is the HTTP server under the endpoint, so a
-  lockfile update to a fixed Bandit release is the next thing to do.
+- None open in the code. On 19 December 2026 hex.pm listed no advisories for
+  the newly locked `bandit 1.16.0`, `hpax 1.1.1` or `thousand_island 1.6.0`.
+  The update has not been built or tested yet: GitHub Actions refused to start
+  the job ("account is locked due to a billing issue") and there is no local
+  Elixir, so the first green CI run after billing is fixed is still owed.
 
 ## Not done yet
 

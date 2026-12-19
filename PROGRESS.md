@@ -61,8 +61,11 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Known bugs
 
-- None open. `mix deps.get` reported no advisories for the locked packages on
-  19 December 2026.
+- None open in the code. On 19 December 2026 hex.pm listed no advisories for
+  the newly locked `bandit 1.16.0`, `hpax 1.1.1` or `thousand_island 1.6.0`.
+  The update has not been built or tested yet: GitHub Actions refused to start
+  the job ("account is locked due to a billing issue") and there is no local
+  Elixir, so the first green CI run after billing is fixed is still owed.
 
 ## Not done yet
 

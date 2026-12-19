@@ -22,7 +22,16 @@ jobs:
             priv/plts
           key: ${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
           restore-keys: ${{ runner.os }}-mix-
-      - run: mix deps.get
+      # Hex prints "VULNERABLE!" under any locked package with a published
+      # security advisory but still exits 0, so the step checks for it.
+      - name: mix deps.get (fails on locked packages with advisories)
+        shell: bash
+        run: |
+          mix deps.get 2>&1 | tee "$RUNNER_TEMP/deps-get.log"
+          if grep -q "VULNERABLE!" "$RUNNER_TEMP/deps-get.log"; then
+            echo "::error::mix deps.get reported a locked package with a security advisory (see above)"
+            exit 1
+          fi
       - run: mix format --check-formatted
       - run: mix credo --strict
       - run: mix compile --warnings-as-errors

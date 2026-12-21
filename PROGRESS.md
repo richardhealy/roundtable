@@ -12,8 +12,9 @@ compile with warnings as errors, the test suite and dialyzer on every push.
   OTP 28 in the project's Docker dev image, as there is still no host Elixir)
   compiled cleanly and passed credo, the tests and dialyzer, but `mix deps.get`
   printed `VULNERABLE!` for six locked packages, so the CI dependency step
-  would have failed: phoenix 1.8.8 (five advisories, one HIGH: an unsanitised
-  presence key crashes the Presence tracker), phoenix_live_view 1.2.3,
+  would have failed: phoenix 1.8.8 (five advisories, four of them HIGH, including an
+  unsanitised presence key that crashes the Presence tracker and no limit on
+  channel joins per connection), phoenix_live_view 1.2.3 (six, one HIGH),
   phoenix_html 4.3.0, plug 1.20.1 (also retired), plug_crypto 2.1.1 and
   lazy_html 0.1.11. `mix deps.update` on those six moved them to 1.8.19,
   1.2.18, 4.4.0, 1.20.6, 2.2.1 and 0.1.17 within the existing `mix.exs`

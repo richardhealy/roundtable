@@ -7,8 +7,9 @@
 - Six locked packages had published advisories, so `mix deps.get` printed
   `VULNERABLE!` and the CI dependency step added on 19 December failed on
   main. They move within the existing `mix.exs` ranges: phoenix 1.8.8 to
-  1.8.19 (among others, a HIGH advisory: an unsanitised presence key crashes
-  the Presence tracker), phoenix_live_view 1.2.3 to 1.2.18, phoenix_html 4.3.0
+  1.8.19 (five advisories, four HIGH, among them an unsanitised presence key
+  that crashes the Presence tracker and no limit on channel joins per
+  connection), phoenix_live_view 1.2.3 to 1.2.18 (six, one HIGH), phoenix_html 4.3.0
   to 4.4.0, plug 1.20.1 to 1.20.6 (1.20.1 was also retired), plug_crypto 2.1.1
   to 2.2.1 and lazy_html 0.1.11 to 0.1.17 (test only). The new versions also
   pull in phoenix_pubsub 2.4.1, phoenix_template 1.1.0, websock_adapter 0.7.2,

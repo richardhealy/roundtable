@@ -8,6 +8,22 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Recent changes
 
+- 2026-12-22: the first build of main since the Bandit update (Elixir 1.18 and
+  OTP 28 in the project's Docker dev image, as there is still no host Elixir)
+  compiled cleanly and passed credo, the tests and dialyzer, but `mix deps.get`
+  printed `VULNERABLE!` for six locked packages, so the CI dependency step
+  would have failed: phoenix 1.8.8 (five advisories, four of them HIGH, including an
+  unsanitised presence key that crashes the Presence tracker and no limit on
+  channel joins per connection), phoenix_live_view 1.2.3 (six, one HIGH),
+  phoenix_html 4.3.0, plug 1.20.1 (also retired), plug_crypto 2.1.1 and
+  lazy_html 0.1.11. `mix deps.update` on those six moved them to 1.8.19,
+  1.2.18, 4.4.0, 1.20.6, 2.2.1 and 0.1.17 within the existing `mix.exs`
+  ranges, plus seven transitive updates (see CHANGELOG). After the update
+  `mix deps.get` reports no vulnerable or retired package, and format, credo,
+  compile with warnings as errors, the tests (5 properties, 51 tests) and
+  dialyzer pass. A real websocket session against `mix phx.server` (Bandit
+  1.16.0) joined a table, got the snapshot and deltas, and had a string roll
+  and an unknown event rejected.
 - 2026-12-19: the lockfile pinned `bandit 1.12.0`, which has 16 published
   advisories (13 high, 3 medium: HTTP/1.1 and HTTP/2 memory and CPU
   exhaustion, WebSocket fragment limits, unvalidated request-target authority
@@ -61,11 +77,12 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Known bugs
 
-- None open in the code. On 19 December 2026 hex.pm listed no advisories for
-  the newly locked `bandit 1.16.0`, `hpax 1.1.1` or `thousand_island 1.6.0`.
-  The update has not been built or tested yet: GitHub Actions refused to start
-  the job ("account is locked due to a billing issue") and there is no local
-  Elixir, so the first green CI run after billing is fixed is still owed.
+- None open in the code. The Bandit 1.16.0 update of 19 December was built
+  and tested locally on 22 December in the Docker dev image (see Recent
+  changes). GitHub Actions still refuses to start jobs ("account is locked due
+  to a billing issue"), so a green CI run is still owed. Hex advisories appear
+  over time, so the CI dependency step can go red on main without any change
+  to the code.
 
 ## Not done yet
 

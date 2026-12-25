@@ -8,6 +8,21 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Recent changes
 
+- 2026-12-25: main's CI went red again with no code change. GitHub Actions
+  runs again, and the dependency step on the merge of 22 December failed
+  because Hex had published EEF-CVE-2026-155471 (LOW) against plug 1.20.6:
+  `Plug.Upload` wrote uploaded files to a temporary directory that every
+  local user could read. `mix.lock` now has plug 1.21.0, the first fixed
+  release, inside the existing ranges (phoenix wants `~> 1.14`, bandit
+  `~> 1.18`, websock_adapter `~> 1.14`, phoenix_live_view `~> 1.15`). Its
+  requirements (mime, plug_crypto, telemetry) are the same as 1.20.6's, so no
+  other package moves. The lock line was written by hand, as there is no host
+  Elixir and Docker did not answer, with both checksums read from the Hex
+  registry (the same parse gives back the locked 1.20.6 checksums exactly);
+  CI on the PR is the build and test check. Plug 1.21.0 also lowers the
+  default body limits for the JSON and multipart parsers from 8 MB to 1 MB.
+  Roundtable has no POST routes or uploads (the only HTTP route is
+  `GET /`, plus the dev dashboard), so nothing it serves is affected.
 - 2026-12-22: the first build of main since the Bandit update (Elixir 1.18 and
   OTP 28 in the project's Docker dev image, as there is still no host Elixir)
   compiled cleanly and passed credo, the tests and dialyzer, but `mix deps.get`
@@ -77,12 +92,10 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Known bugs
 
-- None open in the code. The Bandit 1.16.0 update of 19 December was built
-  and tested locally on 22 December in the Docker dev image (see Recent
-  changes). GitHub Actions still refuses to start jobs ("account is locked due
-  to a billing issue"), so a green CI run is still owed. Hex advisories appear
-  over time, so the CI dependency step can go red on main without any change
-  to the code.
+- None open in the code. Hex advisories appear over time, so the CI
+  dependency step can go red on main without any change to the code (it did
+  on 25 December, see Recent changes). A scheduled CI run would catch that
+  sooner than the next push.
 
 ## Not done yet
 

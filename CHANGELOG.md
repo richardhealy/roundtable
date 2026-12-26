@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-25
+
+### Security
+
+- plug moves from 1.20.6 to 1.21.0 in `mix.lock`. Hex published
+  EEF-CVE-2026-155471 (LOW) against 1.20.6: `Plug.Upload` wrote uploaded files
+  to a temporary directory that every local user could read. The advisory made
+  the CI dependency step fail on main. No other locked package changes.
+  1.21.0 also lowers the default JSON and multipart body limits from 8 MB to
+  1 MB; roundtable takes no request bodies, so this has no effect here.
+
 ## 2026-12-22
 
 ### Security

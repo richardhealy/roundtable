@@ -1,0 +1,21 @@
+flowchart TB
+  C1[Browser or game client]
+  subgraph Web["RoundtableWeb (lib/roundtable_web)"]
+    direction LR
+    S[UserSocket<br/>signed token to player_id] --> CH[TableChannel<br/>decode intent,<br/>push state and delta] --> P[Presence<br/>who is connected]
+  end
+  subgraph Core["Roundtable (lib/roundtable)"]
+    F[Session facade<br/>find_or_start]
+    F --> R[Session.Registry<br/>Horde.Registry]
+    F --> SUP[Session.Supervisor<br/>Horde.DynamicSupervisor]
+    SUP --> SV[Session.Server<br/>one GenServer per table]
+    SV --> TS[TableState.apply_intent<br/>pure validate and apply]
+    TS --> I[Initiative<br/>:queue turn ring]
+    SV --> SEQ[Seq<br/>roundtable_seq.erl, :atomics]
+    SV -- snapshot on every<br/>accepted intent --> REP[StateReplica<br/>DeltaCrdt AWLWWMap]
+  end
+  PS[(Phoenix.PubSub<br/>topic table:id)]
+  C1 -- websocket --> S
+  CH -- intent --> F
+  SV -- delta with seq --> PS
+  PS -- delta --> CH

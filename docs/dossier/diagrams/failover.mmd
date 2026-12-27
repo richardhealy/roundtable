@@ -1,0 +1,8 @@
+flowchart LR
+  A["node3 runs table:t1<br/>accepts intent, seq 7"] --> B["StateReplica on node3<br/>writes snapshot"]
+  B -- "delta sync every 100 ms" --> C["StateReplica copies<br/>on node1 and node2"]
+  A --> K["kill -9 node3"]
+  K --> H["Horde sees nodedown,<br/>restarts table:t1 on a survivor"]
+  H --> I["Session.Server.init<br/>reads snapshot from replica"]
+  C --> I
+  I --> J["Seq.set(7), state restored,<br/>next accepted intent gets seq 8"]

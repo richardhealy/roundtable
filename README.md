@@ -21,6 +21,11 @@ clients resume from the current snapshot.
 Implemented milestones: **M0–M8** — single-node real-time core, distribution and
 node-kill survival, observability, a load test, and a production release.
 
+How it works, why it is built this way, a real session transcript and the known
+limits are written up in the project dossier:
+[`docs/dossier/roundtable-dossier.pdf`](docs/dossier/roundtable-dossier.pdf)
+(source: [`docs/dossier/dossier.md`](docs/dossier/dossier.md)).
+
 ## Architecture at a glance
 
 ```
@@ -92,8 +97,9 @@ Tables are addressable cluster-wide via `Horde.Registry`/`Horde.DynamicSuperviso
 and each table's authoritative snapshot is replicated across the cluster on every
 accepted intent via a `DeltaCrdt` store ([`Roundtable.StateReplica`](lib/roundtable/state_replica.ex)).
 When a node dies, Horde restarts its sessions on a surviving node and each restores
-`{players, initiative, last_seq}` from the replica — the sequence continues without
-collision. (`Phoenix.PubSub` already fans out deltas cluster-wide, so no extra wiring
+`{players, initiative, last_seq}` from the replica, and the sequence carries on from
+the restored `last_seq`. The replica syncs to other nodes every 100 ms, so a change
+accepted just before an ungraceful kill can be lost (see Known limits). (`Phoenix.PubSub` already fans out deltas cluster-wide, so no extra wiring
 is needed for clients on other nodes.)
 
 Run a 3-node cluster (auto-formed via libcluster Epmd on the compose network):
@@ -173,6 +179,31 @@ docker compose -f docker-compose.release.yml up   # 3 release nodes on :4001-:40
 ```
 
 API docs: `mix docs` generates browsable HTML under `doc/`.
+
+## Status and known limits
+
+Milestones M0 to M8 of the spec are done and `v0.1.0` is tagged. CI (format, credo
+--strict, compile with warnings as errors, tests, dialyzer, and a check that no
+locked package has a Hex advisory) runs on every push. The spec's stretch goals
+(cold-start snapshots to Postgres or ETS, CRDT merge for offline edits, a LiveView
+spectator page) are not built.
+
+Known limits, as the code stands:
+
+- **Replication is periodic.** Each accepted change writes the table's snapshot to
+  the local `DeltaCrdt` replica, which syncs to other nodes every 100 ms. A node
+  killed inside that window can lose its latest change, and the restored table then
+  reuses those sequence numbers for new deltas.
+- **Network splits are not handled.** During a split Horde can run the same table on
+  both sides; their snapshots overwrite each other (last writer wins).
+- **Nothing is cleaned up.** Sessions have no idle timeout and snapshots are never
+  removed from the replica, so memory grows with every table ever opened.
+- **Memory only.** If every node goes down at once, every table is lost.
+- **No roles.** Any holder of a valid token can join any table, and any player at a
+  table can set initiative or move the turn.
+- **Small state model.** A table holds players and initiative only.
+- **Advisories arrive without code changes.** A new Hex advisory makes CI's
+  dependency step fail on main; there is no scheduled CI run to catch it early.
 
 ## Layout
 

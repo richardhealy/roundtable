@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant A as amy's client
+  participant CH as TableChannel (amy)
+  participant SV as Session.Server
+  participant REP as StateReplica
+  participant PS as PubSub table:id
+  participant B as bob's channel
+  A->>CH: "intent" {type: advance_turn}
+  CH->>SV: GenServer.call {:apply_intent, :advance_turn}
+  SV->>SV: TableState.apply_intent (pure)
+  alt accepted
+    SV->>SV: Seq.next = 4
+    SV->>REP: put(table_id, snapshot with last_seq 4)
+    SV->>PS: {:delta, %{seq: 4, type: :turn_advanced}}
+    PS-->>CH: delta seq 4
+    PS-->>B: delta seq 4
+    SV-->>CH: {:ok, 4}
+    CH-->>A: reply ok {seq: 4}
+  else rejected or no-op
+    SV-->>CH: {:error, reason} or {:ok, :noop}
+    CH-->>A: reply, no seq used, nothing broadcast
+  end

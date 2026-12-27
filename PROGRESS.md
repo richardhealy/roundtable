@@ -8,6 +8,18 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Recent changes
 
+- 2026-12-27: added the project dossier in `docs/dossier/` (`dossier.md`, a
+  10-page A4 PDF, three Mermaid diagrams and `build.sh`), with
+  `walkthrough.mjs`, which drives a real server over the Phoenix Channels
+  websocket protocol for two players (initiative with a tie, a first-turn
+  rewind, four rejected messages, a reconnect). The transcript, the session
+  test trace and a 5,000-session load test in the dossier were run on the
+  day in the Docker dev image. `.gitignore` now ignores `/docs/*` except
+  `docs/dossier/`, so the local design notes stay out. The README gained a
+  Status and known limits section and a dossier link, and no longer says the
+  sequence always continues without collision after a node kill: the replica
+  syncs every 100 ms, so a change accepted just before the kill can be lost
+  and its sequence numbers reused. No code change.
 - 2026-12-25: main's CI went red again with no code change. GitHub Actions
   runs again, and the dependency step on the merge of 22 December failed
   because Hex had published EEF-CVE-2026-155471 (LOW) against plug 1.20.6:
@@ -92,15 +104,15 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Known bugs
 
-- None open in the code. Hex advisories appear over time, so the CI
+- None open in the code. The README's Known limits list design limits found
+  while writing the dossier: periodic replication can lose a change accepted
+  just before a node kill, splits are not handled, and idle sessions and
+  their snapshots are never removed. Hex advisories appear over time, so the CI
   dependency step can go red on main without any change to the code (it did
   on 25 December, see Recent changes). A scheduled CI run would catch that
   sooner than the next push.
 
 ## Not done yet
 
-- Project dossier (docs/dossier). Note that `/docs/` is in `.gitignore` (local
-  design notes), so the dossier path needs an exception there before it can be
-  committed.
 - Spec stretch goals: snapshots to Postgres or ETS for cold start, CRDT merge
   for offline edits, a LiveView spectator page.

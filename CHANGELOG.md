@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-27
+
+### Documentation
+
+- Added the project dossier: `docs/dossier/dossier.md` and
+  `docs/dossier/roundtable-dossier.pdf` (rebuild with
+  `docs/dossier/build.sh`), with Mermaid sources and images for the component
+  map, one intent and node failover, and `docs/dossier/walkthrough.mjs`, a
+  two-player websocket client whose output appears in the dossier.
+- README: Status and known limits section and a link to the dossier. The
+  distribution section now says the replica syncs every 100 ms, so a change
+  accepted just before an ungraceful kill can be lost.
+- `.gitignore`: `/docs/` became `/docs/*` with an exception for
+  `docs/dossier/`.
+
 ## 2026-12-25
 
 ### Security

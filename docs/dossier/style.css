@@ -1,0 +1,188 @@
+/* Shared style for portfolio project dossiers (A4, rendered with WeasyPrint). */
+
+@page {
+  size: A4;
+  margin: 22mm 20mm 24mm 20mm;
+  @top-right {
+    content: string(doc-name) " · project dossier";
+    font: 8pt "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+    color: #8a8f98;
+  }
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font: 8.5pt "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+    color: #6b7079;
+  }
+}
+
+@page :first {
+  margin: 0;
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+html, body {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+}
+
+body {
+  font-family: Charter, "Iowan Old Style", Georgia, serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  color: #1f2328;
+  hyphens: auto;
+}
+
+/* Title page */
+.title-page {
+  height: 297mm;
+  box-sizing: border-box;
+  padding: 70mm 24mm 0 24mm;
+  background: #f4f5f7;
+  border-top: 10mm solid #1f3a5f;
+  break-after: page;
+}
+.title-page .kicker {
+  font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 9.5pt;
+  color: #5a6472;
+  margin: 0 0 4mm 0;
+}
+.title-page .doc-title {
+  string-set: doc-name content();
+  font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+  font-size: 40pt;
+  line-height: 1.1;
+  color: #1f3a5f;
+  margin: 0 0 8mm 0;
+  border: none;
+}
+.title-page .one-liner {
+  font-size: 14pt;
+  line-height: 1.45;
+  color: #2d333b;
+  max-width: 140mm;
+  margin: 0 0 22mm 0;
+}
+.title-page .byline {
+  display: flex;
+  align-items: center;
+  gap: 5mm;
+  margin-bottom: 40mm;
+}
+.title-page .avatar {
+  width: 18mm;
+  height: 18mm;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.title-page .author,
+.title-page .date {
+  font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  margin: 0;
+}
+.title-page .author { font-size: 11pt; font-weight: 600; color: #1f2328; }
+.title-page .date { font-size: 10pt; color: #5a6472; }
+.title-page .stack-line {
+  font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  font-size: 9pt;
+  color: #5a6472;
+  border-top: 0.6pt solid #c9ced6;
+  padding-top: 4mm;
+  max-width: 150mm;
+}
+
+/* Headings */
+h2, h3, h4 {
+  font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  color: #1f3a5f;
+  break-after: avoid;
+  line-height: 1.25;
+}
+h2 {
+  font-size: 16pt;
+  font-weight: 600;
+  margin: 9mm 0 3mm 0;
+  padding-bottom: 1.5mm;
+  border-bottom: 0.8pt solid #d5dae1;
+}
+h3 {
+  font-size: 12pt;
+  font-weight: 600;
+  margin: 6mm 0 2mm 0;
+}
+
+p { margin: 0 0 3mm 0; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 3mm 0; padding-left: 6mm; }
+li { margin-bottom: 1.2mm; }
+strong { color: #111418; }
+
+/* Code */
+code {
+  font-family: Menlo, "DejaVu Sans Mono", monospace;
+  font-size: 8.8pt;
+  background: #f1f3f5;
+  padding: 0 0.3em;
+  border-radius: 2pt;
+  hyphens: none;
+}
+pre {
+  font-family: Menlo, "DejaVu Sans Mono", monospace;
+  font-size: 7.6pt;
+  line-height: 1.4;
+  background: #f6f7f9;
+  border-left: 2.5pt solid #9fb3c8;
+  padding: 3mm 4mm;
+  margin: 0 0 4mm 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  line-height: 1.4;
+  margin: 2mm 0 5mm 0;
+  break-inside: auto;
+}
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th {
+  font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+  text-align: left;
+  color: #1f3a5f;
+  border-bottom: 1pt solid #9fb3c8;
+  padding: 1.5mm 2mm;
+}
+td {
+  vertical-align: top;
+  border-bottom: 0.5pt solid #e1e5ea;
+  padding: 1.5mm 2mm;
+}
+td code { font-size: 8pt; }
+
+/* Figures */
+figure {
+  margin: 3mm 0 6mm 0;
+  text-align: center;
+  break-inside: avoid;
+}
+figure img { max-width: 100%; height: auto; }
+figcaption {
+  font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  font-size: 8.5pt;
+  color: #5a6472;
+  margin-top: 2mm;
+}
+figcaption code { font-size: 8pt; }

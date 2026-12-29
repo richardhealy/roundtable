@@ -42,8 +42,9 @@ npm-debug.log
 # dialyzer PLT cache
 /priv/plts/
 
-# local design notes (not pushed)
-/docs/
+# local design notes (not pushed); the project dossier is the exception
+/docs/*
+!/docs/dossier/
 
 # generated API docs
 /doc/

@@ -12,7 +12,7 @@ lang: en-GB
     <img class="avatar" src="assets/author.jpg" alt="Richard Fernandez">
     <div>
       <p class="author">Richard Fernandez</p>
-      <p class="date">27 December 2026</p>
+      <p class="date">30 December 2026</p>
     </div>
   </div>
   <p class="stack-line">Elixir 1.18 · Erlang/OTP 28 · Phoenix 1.8 Channels and Presence · Horde · DeltaCrdt · libcluster · Bandit</p>
@@ -23,7 +23,7 @@ lang: en-GB
 
 roundtable is the server side of a shared tabletop game session: the players at a table, the initiative order and whose turn it is. Each table runs as its own Erlang process, which is the only thing allowed to change that table's state. Clients connect over a Phoenix Channel, send intents such as "advance the turn", and receive every accepted change as a delta stamped with a sequence number. It is meant for anyone building a live, turn-based shared screen (a virtual tabletop, a quiz, a board game) who needs one source of truth that does not drift between players.
 
-The repository holds about 2,000 lines of Elixir and Erlang in `lib/` and `src/` (about 1,400 without the generated Phoenix components), 51 tests and 5 property tests, a load-test task, a three-node demo cluster and a production release image. Milestones M0 to M8 of the spec are done; the stretch goals are not.
+The repository holds about 2,000 lines of Elixir and Erlang in `lib/` and `src/` (about 1,400 without the generated Phoenix components), 60 tests and 5 property tests, a load-test task, a three-node demo cluster and a production release image. Milestones M0 to M8 of the spec are done, and so is one of the three stretch goals, a read-only LiveView page for watching a table.
 
 ## 2. The problem
 
@@ -67,7 +67,8 @@ roundtable gives each table one authoritative process and makes every client a t
 |---|---|---|
 | Socket and auth | `lib/roundtable_web/channels/user_socket.ex` | Verifies a signed `Phoenix.Token` and assigns `player_id` |
 | Table channel | `lib/roundtable_web/channels/table_channel.ex` | Decodes JSON intents, tracks Presence, pushes `state` on join and every `delta` |
-| Session facade | `lib/roundtable/session.ex` | `find_or_start`, `apply_intent`, `get_state`; hides Horde from callers |
+| Session facade | `lib/roundtable/session.ex` | `find_or_start`, `apply_intent`, `get_state`, and `peek_state` (reads without starting a session); hides Horde from callers |
+| Spectator page | `lib/roundtable_web/live/spectator_live.ex` | Read-only LiveView at `/tables/:table_id`; subscribes to the table topic and re-reads the state on each new delta or Presence change |
 | Registry and supervisor | `lib/roundtable/session/{registry,supervisor}.ex` | `Horde.Registry` and `Horde.DynamicSupervisor`, cluster-wide |
 | Session server | `lib/roundtable/session/server.ex` | One GenServer per table: applies intents, takes a seq, writes the replica, broadcasts |
 | Table state | `lib/roundtable/table_state.ex` | Pure state struct and `apply_intent/2`, snapshot and restore |
@@ -180,17 +181,25 @@ roundtable load test
 
 The p99.9 figure moves a lot between runs on one container; garbage collection pauses dominate it.
 
+### Watching a table
+
+On 30 December 2026, with `mix phx.server` running in the Docker dev image, `http://localhost:4000/tables/spectate-demo` first showed "No one has opened this table yet". A small websocket script then joined amy and bob, set initiative (amy 9, bob 17, a goblin 12) and advanced one turn. The page filled in without a reload; the screenshot below was taken while both players were connected. When their sockets closed, the two "online" markers went away and the rest of the page stayed as it was.
+
+![The spectator page for table `spectate-demo` after one advance: bob, who rolled highest, has had a turn, so the goblin is up.](assets/spectator.png){width=60%}
+
+The page does not apply deltas itself. It subscribes to the table's PubSub topic before its first read, and on each delta with a seq it has not seen it asks for the snapshot again (`Session.peek_state/1`), so it shows exactly what a reconnecting client would get. That costs one call to the table's process per accepted intent per open page, which is fine for a handful of spectators and would want a different design for hundreds.
+
 ## 7. Quality
 
-- **Tests.** 51 example tests and 5 property tests (StreamData), all passing on 27 December 2026 in 0.8 s. They cover the initiative ring (ordering, ties, rewind on the first turn, restore), the pure state, the sequence counter under concurrency, the session (ordering, no seq on rejects and no-ops, kill and restore, isolation between tables), the channel (every rejection reason, unknown events), telemetry events and the load harness.
+- **Tests.** 60 example tests and 5 property tests (StreamData), all passing on 30 December 2026 in 0.8 s. They cover the initiative ring (ordering, ties, rewind on the first turn, restore), the pure state, the sequence counter under concurrency, the session (ordering, no seq on rejects and no-ops, kill and restore, isolation between tables, reading without starting a session), the channel (every rejection reason, unknown events), the spectator page (placeholder, live updates, a table restored from the replica, online markers), telemetry events and the load harness.
 - **Property tests.** Concurrent `next/1` calls give exactly 1 to N with no gaps or repeats; any sequence of valid intents keeps the state well formed; advancing `size` times returns to the start; the turn and round always match the number of turns taken; a ring restored at any point plays the same turns as the live one.
 - **Regression tests from real bugs.** Each fix since October (non-integer rolls crashing a table, a tied leader restored differently, rewinding the first turn, unknown channel events, non-string combatant ids) came with regression tests at the level where the bug showed up.
 - **CI.** GitHub Actions runs on every push and pull request: `mix deps.get` (failing if Hex prints `VULNERABLE!` for a locked package), `mix format --check-formatted`, `mix credo --strict`, `mix compile --warnings-as-errors`, `mix test` and `mix dialyzer`. All of these passed on main on 26 December after plug moved to 1.21.0.
-- **Spec coverage.** Milestones M0 to M8 are implemented, and `v0.1.0` is tagged. The three stretch goals (snapshots to Postgres or ETS for a cold start, CRDT merge for offline edits, a LiveView spectator page) are not.
+- **Spec coverage.** Milestones M0 to M8 are implemented, and `v0.1.0` is tagged. Of the three stretch goals, the LiveView spectator page is built; snapshots to Postgres or ETS for a cold start and CRDT merge for offline edits are not.
 
 ## 8. Status and limits
 
-**Works:** the single-node real-time core, Channels and Presence, ordered deltas, initiative with advance and rewind, reconnect from a snapshot, cluster-wide registration with restore after a node kill, telemetry and the LiveDashboard Sessions page, the load test, and a release image with a compose file for a three-node release cluster (not rerun for this dossier).
+**Works:** the single-node real-time core, Channels and Presence, ordered deltas, initiative with advance and rewind, reconnect from a snapshot, cluster-wide registration with restore after a node kill, telemetry and the LiveDashboard Sessions page, the read-only spectator page, the load test, and a release image with a compose file for a three-node release cluster (not rerun for this dossier).
 
 **Limits, as the code stands:**
 
@@ -199,10 +208,11 @@ The p99.9 figure moves a lot between runs on one container; garbage collection p
 - Sessions never stop and snapshots are never deleted, so memory grows with every table ever opened.
 - Everything lives in memory. If every node goes down at once, every table is gone (the cold-start stretch goal).
 - Any holder of a valid token can join any table and any player at a table can set initiative or advance the turn. There are no roles, such as a game master.
+- The spectator page needs no token, so anyone who can reach the server and knows a table id can watch that table.
 - The table state is only players and initiative. There is no chat, dice, map or game rule beyond turn order.
 - Hex advisories appear over time, so the CI dependency step can go red on main without a code change; there is no scheduled CI run to catch that early.
 
-**Next:** an idle timeout that stops a quiet table and removes its snapshot; a cold-start store (ETS or Postgres) behind `StateReplica`; a game-master role for initiative changes; a scheduled CI run; then the LiveView spectator page.
+**Next:** an idle timeout that stops a quiet table and removes its snapshot; a cold-start store (ETS or Postgres) behind `StateReplica`; a game-master role for initiative changes (and a choice about whether spectating needs a token); a scheduled CI run.
 
 ## 9. Stack and links
 

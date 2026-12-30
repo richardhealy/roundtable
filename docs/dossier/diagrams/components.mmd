@@ -3,9 +3,10 @@ flowchart TB
   subgraph Web["RoundtableWeb (lib/roundtable_web)"]
     direction LR
     S[UserSocket<br/>signed token to player_id] --> CH[TableChannel<br/>decode intent,<br/>push state and delta] --> P[Presence<br/>who is connected]
+    SP[SpectatorLive<br/>read-only page,<br/>/tables/:id]
   end
   subgraph Core["Roundtable (lib/roundtable)"]
-    F[Session facade<br/>find_or_start]
+    F[Session facade<br/>find_or_start, peek_state]
     F --> R[Session.Registry<br/>Horde.Registry]
     F --> SUP[Session.Supervisor<br/>Horde.DynamicSupervisor]
     SUP --> SV[Session.Server<br/>one GenServer per table]
@@ -16,6 +17,9 @@ flowchart TB
   end
   PS[(Phoenix.PubSub<br/>topic table:id)]
   C1 -- websocket --> S
+  B2[Spectator browser] -- LiveView --> SP
+  SP -- peek_state --> F
   CH -- intent --> F
   SV -- delta with seq --> PS
   PS -- delta --> CH
+  PS -- delta --> SP

@@ -91,6 +91,17 @@ changes nothing, because there is no earlier turn. It replies with
 `{"seq": "noop"}` and broadcasts nothing, the same as re-joining a table you are
 already at.
 
+### Watch a table in the browser
+
+With the server running, open `http://localhost:4000/tables/<id>` (for topic
+`table:my-table`, that is `/tables/my-table`). The page is a read-only LiveView
+(`lib/roundtable_web/live/spectator_live.ex`) showing the players, which of
+them have a channel open, the round, whose turn it is and the turn order. It
+follows the table as intents are accepted, with no reload. It needs no token
+and sends no intents. Opening it for a table no one has joined shows a
+placeholder and does not start a session; the page fills in when the first
+player joins.
+
 ## Distribution & node-kill survival (M5)
 
 Tables are addressable cluster-wide via `Horde.Registry`/`Horde.DynamicSupervisor`,
@@ -184,9 +195,9 @@ API docs: `mix docs` generates browsable HTML under `doc/`.
 
 Milestones M0 to M8 of the spec are done and `v0.1.0` is tagged. CI (format, credo
 --strict, compile with warnings as errors, tests, dialyzer, and a check that no
-locked package has a Hex advisory) runs on every push. The spec's stretch goals
-(cold-start snapshots to Postgres or ETS, CRDT merge for offline edits, a LiveView
-spectator page) are not built.
+locked package has a Hex advisory) runs on every push. Of the spec's stretch
+goals, the LiveView spectator page is built (`/tables/<id>`, see above); cold-start
+snapshots to Postgres or ETS and CRDT merge for offline edits are not.
 
 Known limits, as the code stands:
 
@@ -201,6 +212,8 @@ Known limits, as the code stands:
 - **Memory only.** If every node goes down at once, every table is lost.
 - **No roles.** Any holder of a valid token can join any table, and any player at a
   table can set initiative or move the turn.
+- **Spectating is open.** The spectator page needs no token, so anyone who can reach
+  the server and knows a table id can watch that table.
 - **Small state model.** A table holds players and initiative only.
 - **Advisories arrive without code changes.** A new Hex advisory makes CI's
   dependency step fail on main; there is no scheduled CI run to catch it early.
@@ -217,6 +230,7 @@ lib/roundtable/
   session/{registry,supervisor,server,seq}.ex   registry/supervisor backed by Horde (M5)
 lib/roundtable_web/
   channels/{user_socket,table_channel}.ex
+  live/spectator_live.ex            read-only spectator page at /tables/:table_id
   presence.ex
 docker-compose.cluster.yml          3-node demo cluster (M5)
 ```

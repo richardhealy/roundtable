@@ -150,4 +150,28 @@ defmodule Roundtable.SessionTest do
     {snapshot, _seq} = Session.get_state(id)
     assert snapshot.players == %{}
   end
+
+  describe "peek_state/1" do
+    test "returns nil for a table that was never opened, and starts no session", %{id: id} do
+      assert Session.peek_state(id) == nil
+      assert Session.Registry.whereis(id) == nil
+    end
+
+    test "reads a running session's snapshot and seq", %{id: id} do
+      {:ok, 1} = Session.apply_intent(id, {:join, "amy", %{}})
+      {:ok, 2} = Session.apply_intent(id, {:join, "bob", %{}})
+
+      assert Session.peek_state(id) == Session.get_state(id)
+      assert {%{players: players}, 2} = Session.peek_state(id)
+      assert Map.keys(players) |> Enum.sort() == ["amy", "bob"]
+    end
+
+    test "falls back to the replica when no session is running", %{id: id} do
+      snapshot = %{table_id: id, players: %{"amy" => %{meta: %{}}}, initiative: nil, last_seq: 4}
+      :ok = Roundtable.StateReplica.put(id, snapshot)
+
+      assert Session.peek_state(id) == {snapshot, 4}
+      assert Session.Registry.whereis(id) == nil
+    end
+  end
 end

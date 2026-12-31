@@ -18,6 +18,7 @@ defmodule RoundtableWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    live "/tables/:table_id", SpectatorLive
   end
 
   # Other scopes may use custom stacks.

@@ -8,6 +8,24 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Recent changes
 
+- 2026-12-30: built the spec's third stretch goal, a read-only LiveView
+  spectator page at `/tables/:table_id`
+  (`lib/roundtable_web/live/spectator_live.ex`). It shows the players (marked
+  online while they have a channel open), the round, whose turn it is and the
+  turn order, and follows the table with no reload: it subscribes to the
+  table's PubSub topic, re-reads the snapshot on each delta with a new seq, and
+  refreshes the online markers on Presence diffs. It reads through the new
+  `Session.peek_state/1`, which returns the running session's state, else the
+  replica's last snapshot, else `nil`, so opening the page for an unknown table
+  shows a placeholder and starts no session. The page needs no token (README
+  known limit). Nine new tests (three for `peek_state`, six for the page);
+  5 properties and 60 tests pass, with format, credo, compile with warnings as
+  errors and dialyzer, in the Docker dev image. Checked in a browser against
+  `mix phx.server` with two websocket players. Running the session tests with
+  `--repeat-until-failure` in one VM makes "crashing one table does not disturb
+  another" fail now and then, on main as well: repeated kills inside five
+  seconds pass Horde's restart limit (3 in 5 s) and the supervisor restarts,
+  taking the other table with it. Single runs pass.
 - 2026-12-27: added the project dossier in `docs/dossier/` (`dossier.md`, a
   10-page A4 PDF, three Mermaid diagrams and `build.sh`), with
   `walkthrough.mjs`, which drives a real server over the Phoenix Channels
@@ -114,5 +132,5 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Not done yet
 
-- Spec stretch goals: snapshots to Postgres or ETS for cold start, CRDT merge
-  for offline edits, a LiveView spectator page.
+- Spec stretch goals: snapshots to Postgres or ETS for cold start, and CRDT
+  merge for offline edits. (The LiveView spectator page is done.)

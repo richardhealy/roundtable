@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-30
+
+### Added
+
+- Read-only LiveView spectator page at `/tables/:table_id`
+  (`RoundtableWeb.SpectatorLive`): players with online markers, round, whose
+  turn it is and the turn order, updated live from the table's PubSub topic and
+  Presence. It needs no token and starts no session for a table no one has
+  joined.
+- `Roundtable.Session.peek_state/1`: a table's `{snapshot, seq}` from the
+  running session or the replica, or `nil`, without starting a session.
+
+### Documentation
+
+- README: "Watch a table in the browser", the spectator page in the status
+  section and layout, and a known limit (spectating needs no token).
+- Dossier: spectator page in the component map, a "Watching a table" section
+  with a screenshot, updated test counts, spec coverage, limits and next steps
+  (now 11 pages).
+
 ## 2026-12-27
 
 ### Documentation

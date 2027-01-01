@@ -151,6 +151,26 @@ defmodule Roundtable.SessionTest do
     assert snapshot.players == %{}
   end
 
+  test "many table crashes in quick succession leave the other tables running", %{id: id} do
+    # OTP's default restart limit (3 in 5 seconds) counts every child of the
+    # supervisor together, so the fourth crash of any table inside 5 seconds
+    # used to restart the whole session supervisor and every table on the node.
+    {:ok, 1} = Session.apply_intent(id, {:join, "amy", %{}})
+    {:ok, bystander} = Session.find_or_start(id)
+    supervisor = Process.whereis(Roundtable.Session.Supervisor)
+    ref = Process.monitor(bystander)
+
+    for n <- 1..10 do
+      {:ok, pid} = Session.find_or_start("#{id}-crash-#{n}")
+      Process.exit(pid, :kill)
+    end
+
+    refute_receive {:DOWN, ^ref, :process, _, _}, 200
+    assert Process.alive?(bystander)
+    assert Process.whereis(Roundtable.Session.Supervisor) == supervisor
+    assert {:ok, ^bystander} = Session.find_or_start(id)
+  end
+
   describe "peek_state/1" do
     test "returns nil for a table that was never opened, and starts no session", %{id: id} do
       assert Session.peek_state(id) == nil

@@ -8,6 +8,22 @@ compile with warnings as errors, the test suite and dialyzer on every push.
 
 ## Recent changes
 
+- 2027-01-01: the flaky "crashing one table does not disturb another" test
+  (noted on 30 December) pointed at a real fault. The Horde session supervisor
+  kept OTP's default restart limit, 3 restarts in 5 seconds, and that limit
+  counts every table on the node together. Horde runs its process supervisor
+  under a `:one_for_all` parent that allows no restarts, so the fourth table
+  crash inside 5 seconds shut down the session tree and restarted every table
+  on the node (each reloads from the replica). That broke spec acceptance
+  criterion 1.
+  `Roundtable.Session.Supervisor` now allows 100 restarts in 5 seconds. A new
+  session test kills ten tables in a row and checks that a bystander table
+  and the supervisor keep their pids; pushed alone it failed in CI on the
+  fourth kill ("** (EXIT) shutdown") and took the next test down with it
+  (5 properties, 61 tests, 2 failures). The cost, now a README known limit: a
+  table that crashes on every start is retried up to 100 times in 5 seconds
+  before the same node-wide restart happens. The dossier's test counts (60
+  tests on 30 December) were not updated in this change.
 - 2026-12-30: built the spec's third stretch goal, a read-only LiveView
   spectator page at `/tables/:table_id`
   (`lib/roundtable_web/live/spectator_live.ex`). It shows the players (marked

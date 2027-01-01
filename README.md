@@ -9,7 +9,8 @@ clients resume from the current snapshot.
 
 - **A process per session.** Each table is its own `GenServer`
   ([`Roundtable.Session.Server`](lib/roundtable/session/server.ex)). Isolation
-  is the default — one crashing table cannot disturb another (proven by a test).
+  is the default — one crashing table cannot disturb another, even when many
+  crash within a few seconds (proven by tests).
 - **A genuine drop to Erlang.** Per-table sequence numbers come from a native
   `:atomics` module ([`src/roundtable_seq.erl`](src/roundtable_seq.erl)); turn
   order is an Erlang `:queue` ring ([`Roundtable.Initiative`](lib/roundtable/initiative.ex)).
@@ -214,6 +215,11 @@ Known limits, as the code stands:
   table can set initiative or move the turn.
 - **Spectating is open.** The spectator page needs no token, so anyone who can reach
   the server and knows a table id can watch that table.
+- **A table that crashes on every start is retried, not parked.** The session
+  supervisor allows 100 restarts in 5 seconds across all tables on a node. A table
+  that fails that often (say a replica snapshot it cannot load) uses them up, and
+  the supervisor then restarts with every table on the node, which reload from the
+  replica.
 - **Small state model.** A table holds players and initiative only.
 - **Advisories arrive without code changes.** A new Hex advisory makes CI's
   dependency step fail on main; there is no scheduled CI run to catch it early.

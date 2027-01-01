@@ -1,5 +1,23 @@
 # Changelog
 
+## 2027-01-01
+
+### Fixed
+
+- The session supervisor kept OTP's default restart limit (3 restarts in 5
+  seconds, counted across every table), so the fourth table crash inside 5
+  seconds shut down the Horde session tree and restarted every table on the
+  node. `Roundtable.Session.Supervisor` now passes `max_restarts: 100` and
+  `max_seconds: 5`. New test: ten tables killed in a row leave a bystander
+  table and the supervisor running. This should also stop the occasional
+  failure of "crashing one table does not disturb another" under
+  `--repeat-until-failure` (not rerun that way: no local Elixir this time).
+
+### Documentation
+
+- README: the isolation claim now covers many crashes at once, and a known
+  limit for a table that crashes on every start.
+
 ## 2026-12-30
 
 ### Added
